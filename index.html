@@ -414,7 +414,8 @@ textarea { min-height: 100px; resize: vertical; }
   width: 72px; height: 72px; border-radius: 16px; object-fit: contain; background: transparent;
 }
 .modal-player-photo.face {
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center center;
   object-position: top center;
   background: rgba(0,0,0,0.25); border: 2px solid rgba(46,229,109,0.35);
   flex-shrink: 0;
@@ -575,6 +576,7 @@ footer { display: none; }
 .tactical-player img { width:100%; height:100%; object-fit:contain; pointer-events:none; background:transparent; }
 .tphoto { position:relative; width:100%; height:100%; border-radius:50%; overflow:hidden; background:rgba(255,255,255,.15); }
 .tphoto .tini { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-weight:800; color:#fff; font-size:.75rem; z-index:0; }
+.tphoto:has(img) .tini { opacity:0 !important; visibility:hidden; }
 .tphoto img { position:relative; z-index:1; }
 .tphoto .tini-fallback, .tphoto .player-avatar.fallback { position:absolute; inset:0; width:100%!important; height:100%!important; border-radius:50%; background:rgba(15,40,80,.85); color:#fff; font-size:.75rem; }
 .tactical-player.dragging { z-index:10; border-color:#a3ffbd; box-shadow:0 4px 14px rgba(0,0,0,.65); }
@@ -601,9 +603,15 @@ footer { display: none; }
 .tslot { position:absolute; transform:translate(-50%,-50%); width:clamp(52px,16vw,64px); padding:0; border:0; background:none; color:#fff; font:inherit; display:flex; flex-direction:column; align-items:center; gap:3px; cursor:pointer; z-index:2; -webkit-tap-highlight-color:transparent; }
 .tslot .tphoto { position:relative; width:clamp(44px,13.5vw,54px); height:clamp(44px,13.5vw,54px); border-radius:10px; overflow:hidden; background:rgba(16,35,61,.35); border:2px solid rgba(255,255,255,.9); box-shadow:0 2px 8px rgba(0,0,0,.55); display:flex; align-items:center; justify-content:center; }
 .tslot .tphoto img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; background:transparent; }
+.tslot .tphoto:has(img) .tini { opacity:0 !important; visibility:hidden; pointer-events:none; }
+.tslot .tphoto img { z-index:2; background:rgba(16,35,61,.55); }
 .tslot .tphoto img.tphoto-face {
-  object-fit: cover;
+  object-fit: contain;
   object-position: top center;
+  background: rgba(16,35,61,.5);
+  /* Solo fotos de jugadores: ampliación exacta del 30 %, anclada arriba. */
+  transform: scale(1.3);
+  transform-origin: center top;
 }
 .tslot .tini { font-weight:800; font-size:.8rem; }
 
@@ -916,42 +924,73 @@ body:has(#panel-chapas.active) .app-top{display:none!important}
 /* —— Admin móvil —— */
 #panel-admin { padding-bottom: 24px; }
 #adminContent { padding-bottom: 12px; }
+/* Sticky debajo de la cabecera Menú / Admin */
 .admin-nav {
   display: flex;
   gap: 6px;
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 8px 4px 10px;
-  margin: 0 0 10px;
+  padding: 8px 2px 10px;
+  margin: 0 0 12px;
   scrollbar-width: none;
   position: sticky;
-  top: 0;
-  z-index: 30;
-  background: rgba(6, 20, 40, 0.97);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
+  top: calc(52px + var(--safe-t, 0px));
+  z-index: 35;
+  background: #fff;
+  border-bottom: 1px solid #d9e2f0;
+  box-shadow: 0 4px 14px rgba(11,42,85,.08);
 }
+body:has(#panel-admin.active) .app-top { z-index: 45; }
 .admin-nav::-webkit-scrollbar { display: none; }
 .admin-nav .tab {
-  flex: 0 0 auto;
+  flex: 1 1 0;
+  min-width: 4.2rem;
   white-space: nowrap;
-  border: 1px solid var(--line);
-  background: var(--card2);
-  color: var(--muted);
-  border-radius: 999px;
-  padding: 8px 12px;
+  border: 0;
+  background: #eef3fb;
+  color: #5a6f8c;
+  border-radius: 12px;
+  padding: 10px 8px;
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  line-height: 1.1;
-  max-width: none;
+  line-height: 1.15;
+  text-align: center;
+  box-shadow: inset 0 0 0 1px rgba(11,42,85,.06);
 }
+.admin-nav .tab.tab-lg { flex: 1.35 1 0; min-width: 5.2rem; }
+.admin-nav .tab.tab-sm { flex: 0.85 1 0; min-width: 3.6rem; font-size: 0.68rem; }
 .admin-nav .tab.active {
-  background: var(--green);
-  color: #04120a;
-  border-color: var(--green);
+  background: linear-gradient(135deg, #3b8cf0, #1b57c4);
+  color: #fff;
+  box-shadow: 0 6px 14px rgba(31,111,235,.28);
 }
+#panel-admin {
+  --card: #fff;
+  --card2: #f4f7fc;
+  --line: #d9e2f0;
+  --text: #0b1b33;
+  --muted: #6b7c94;
+  background: transparent !important;
+  color: var(--text) !important;
+  border-radius: 0 !important;
+  padding: 10px 12px 24px !important;
+}
+#panel-admin input, #panel-admin textarea, #panel-admin select {
+  background: #fff !important;
+  color: var(--text) !important;
+  border: 1.5px solid var(--line) !important;
+}
+#panel-admin .section-title { color: #5a6f8c !important; }
+#panel-admin .card {
+  background: #fff !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px rgba(11,42,85,.06) !important;
+}
+#panel-admin .btn-primary { color: #fff !important; }
+#panel-admin .admin-login { color: var(--text); }
+
 #adminContent .card { margin-bottom: 10px; }
 #adminContent details.admin-fold {
   border: 1px solid var(--line);
@@ -1158,13 +1197,13 @@ body:has(#panel-chapas.active) .app-top{display:none!important}
 
   <div id="adminContent" style="display:none;">
     <div class="admin-nav tabs" id="adminTabs">
-      <button class="tab active" data-atab="formaciones">Onces</button>
-      <button class="tab" data-atab="plantilla">Plantilla</button>
+      <button class="tab tab-lg active" data-atab="formaciones">Onces</button>
+      <button class="tab tab-lg" data-atab="plantilla">Plantilla</button>
       <button class="tab" data-atab="jornada">Inscritos</button>
-      <button class="tab" data-atab="resultados">Resultados</button>
+      <button class="tab tab-lg" data-atab="resultados">Resultados</button>
       <button class="tab" data-atab="notas">Notas</button>
-      <button class="tab" data-atab="editar">Editar</button>
-      <button class="tab" data-atab="config">Config</button>
+      <button class="tab tab-sm" data-atab="editar">Editar</button>
+      <button class="tab tab-sm" data-atab="config">Config</button>
     </div>
 
     <!-- Formaciones -->
@@ -1362,11 +1401,13 @@ ANGEL MANUEL RUIZ CARRASCO | ANGEL RUIZ LARGUI</pre>
       <div class="card">
         <div class="section-title">Editar Global</div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Cambia puntos totales o victorias de un entrenador.</p>
+        <input type="text" id="editGlobalSearch" placeholder="Buscar entrenador en global…" style="margin-bottom:10px;">
         <div id="editGlobalList" style="max-height:30vh; overflow-y:auto;"></div>
       </div>
       <div class="card">
         <div class="section-title">Editar Jornada actual</div>
         <p style="font-size:0.78rem; color:var(--muted); margin-bottom:8px;">Ajusta los puntos de jornada de cada entrenador (solo visual/recalculo manual).</p>
+        <input type="text" id="editJornadaSearch" placeholder="Buscar entrenador en jornada…" style="margin-bottom:10px;">
         <div id="editJornadaList" style="max-height:30vh; overflow-y:auto;"></div>
         <div class="btn-row">
           <button class="btn btn-primary" id="btnRecalcFromEdit" style="flex:1">Recalcular orden jornada</button>
@@ -1665,77 +1706,218 @@ window._clubFallback = function(key) {
   return '<div class="club-badge fallback">' + letters + '</div>';
 };
 var IMG_RAW = "https://raw.githubusercontent.com/danielpendolero-del/fantasy-futbolchapas/main/";
-// id -> { modal: url|null, field: url|null }  | null = sin fotos en carpeta
-var PLAYER_PHOTO_CACHE = {};
-var PLAYER_PHOTO_PENDING = {};
-function playerPhotoEntry(id) {
-  id = String(id);
-  return PLAYER_PHOTO_CACHE[id] || null;
+// Fotos de jugadores: UNA sola carpeta img/jugadores/
+// Nombre del archivo ≈ apodo o nombre del jugador.
+// Se lista la carpeta una vez y se hace match flexible (sin tildes, mayúsculas, sin " 2" al final).
+var PLAYER_PHOTOS_DIR = IMG_RAW + "img/jugadores/";
+// foldedKey -> { url, name }  (primera foto sin número tiene prioridad)
+var PLAYER_PHOTO_INDEX = null; // null = no cargado; {} = vacío
+var PLAYER_PHOTO_INDEX_LOADING = false;
+var PLAYER_PHOTO_INDEX_WAITERS = [];
+
+function foldPhotoKey(s) {
+  return String(s || "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toUpperCase()
+    .replace(/['’`´.]/g, "")
+    .replace(/[^A-Z0-9]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
+
+/** Quita sufijo numérico tipo " 2", " 1", "(1)", "1" al final del nombre de archivo (sin extensión). */
+function stripPhotoNumberSuffix(base) {
+  base = String(base || "").trim();
+  base = base.replace(/\s*\(\d+\)\s*$/u, "").trim();
+  base = base.replace(/[\s_\-]*\d+$/u, "").trim();
+  return base;
+}
+
+function isNumberedPhotoName(filename) {
+  var base = String(filename || "").replace(/\.(png|jpg|jpeg|webp)$/i, "");
+  return /[\s_\-]?\d+$/u.test(base) || /\(\d+\)\s*$/u.test(base);
+}
+
+function ensurePlayerPhotoIndex(cb) {
+  if (PLAYER_PHOTO_INDEX && typeof PLAYER_PHOTO_INDEX === "object") {
+    if (cb) cb(PLAYER_PHOTO_INDEX);
+    return;
+  }
+  if (cb) PLAYER_PHOTO_INDEX_WAITERS.push(cb);
+  if (PLAYER_PHOTO_INDEX_LOADING) return;
+  PLAYER_PHOTO_INDEX_LOADING = true;
+  var api = "https://api.github.com/repos/danielpendolero-del/fantasy-futbolchapas/contents/img/jugadores";
+  fetch(api, { headers: { Accept: "application/vnd.github.v3+json" } })
+    .then(function(r) { return r.ok ? r.json() : []; })
+    .then(function(list) {
+      var index = {}; // foldKey -> preferred entry
+      var numbered = {};
+      if (!Array.isArray(list)) list = [];
+      list.forEach(function(f) {
+        if (!f || !f.name) return;
+        if (!/\.(png|jpg|jpeg|webp)$/i.test(f.name)) return;
+        if (f.name === "README.txt") return;
+        var url = f.download_url || (PLAYER_PHOTOS_DIR + encodeURIComponent(f.name));
+        var base = f.name.replace(/\.(png|jpg|jpeg|webp)$/i, "");
+        var clean = stripPhotoNumberSuffix(base);
+        var key = foldPhotoKey(clean);
+        if (!key) return;
+        var entry = { url: url, name: f.name, clean: clean };
+        if (isNumberedPhotoName(f.name)) {
+          if (!numbered[key]) numbered[key] = entry;
+        } else {
+          // sin número: prioridad
+          if (!index[key]) index[key] = entry;
+        }
+      });
+      // si solo hay version numerada, usarla
+      Object.keys(numbered).forEach(function(k) {
+        if (!index[k]) index[k] = numbered[k];
+      });
+      PLAYER_PHOTO_INDEX = index;
+      PLAYER_PHOTO_INDEX_LOADING = false;
+      var waiters = PLAYER_PHOTO_INDEX_WAITERS.slice();
+      PLAYER_PHOTO_INDEX_WAITERS = [];
+      waiters.forEach(function(fn) { try { fn(index); } catch (e) {} });
+      // refrescar UI si hay jugadores cargados
+      try {
+        if (typeof renderOnce === "function") renderOnce();
+        if (typeof renderPlantilla === "function") renderPlantilla();
+        if (typeof renderTacticalBoard === "function" && typeof tacticalTeam !== "undefined") renderTacticalBoard(tacticalTeam);
+      } catch (e) {}
+    })
+    .catch(function() {
+      PLAYER_PHOTO_INDEX = {};
+      PLAYER_PHOTO_INDEX_LOADING = false;
+      var waiters = PLAYER_PHOTO_INDEX_WAITERS.slice();
+      PLAYER_PHOTO_INDEX_WAITERS = [];
+      waiters.forEach(function(fn) { try { fn({}); } catch (e) {} });
+    });
+}
+
+function playerPhotoLookupKeys(p) {
+  var keys = [];
+  function add(s) {
+    var k = foldPhotoKey(stripPhotoNumberSuffix(s));
+    if (k && keys.indexOf(k) < 0) keys.push(k);
+  }
+  if (!p) return keys;
+  var nick = "";
+  try {
+    if (typeof getNick === "function") nick = getNick(p) || "";
+  } catch (e) {}
+  if (!nick && p.id != null && dbData && dbData.nicknames) {
+    nick = dbData.nicknames[String(p.id)] || dbData.nicknames[p.id] || "";
+  }
+  add(nick);
+  add(p.name);
+  // solo primer + segundo token del nombre
+  var parts = String(p.name || "").trim().split(/\s+/);
+  if (parts.length >= 2) add(parts[0] + " " + parts[1]);
+  if (parts.length >= 2) add(parts[parts.length - 2] + " " + parts[parts.length - 1]);
+  if (nick) {
+    var np = String(nick).trim().split(/\s+/);
+    if (np.length >= 2) add(np[0] + " " + np[1]);
+  }
+  return keys;
+}
+
+function playerPhotoFromIndex(p) {
+  if (!p) return "";
+  var index = PLAYER_PHOTO_INDEX;
+  if (!index) {
+    ensurePlayerPhotoIndex();
+    return "";
+  }
+  var keys = playerPhotoLookupKeys(p);
+  for (var i = 0; i < keys.length; i++) {
+    if (index[keys[i]] && index[keys[i]].url) return index[keys[i]].url;
+  }
+  return "";
+}
+
+function playerPhotoFileBase(p) {
+  if (!p) return "";
+  var nick = "";
+  try {
+    if (typeof getNick === "function") nick = getNick(p) || "";
+  } catch (e) {}
+  if (!nick && p.id != null && dbData && dbData.nicknames) {
+    nick = dbData.nicknames[String(p.id)] || dbData.nicknames[p.id] || "";
+  }
+  var base = String(nick || p.name || "").trim();
+  return stripPhotoNumberSuffix(base);
+}
+
+function playerPhotoNameVariants(p) {
+  var base = playerPhotoFileBase(p);
+  if (!base) return [];
+  var list = [];
+  function add(s) {
+    s = String(s || "").trim();
+    if (!s) return;
+    if (list.indexOf(s) < 0) list.push(s);
+  }
+  add(base);
+  add(base.toUpperCase());
+  add(base.toLowerCase());
+  // sin tildes
+  var noAcc = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  add(noAcc);
+  add(noAcc.toUpperCase());
+  add(noAcc.toLowerCase());
+  // Title Case simple
+  add(noAcc.replace(/\w\S*/g, function(w) {
+    return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+  }));
+  var slug = noAcc.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (slug) {
+    add(slug);
+    add(slug.toUpperCase());
+  }
+  add(noAcc.replace(/\s+/g, "_"));
+  add(noAcc.replace(/\s+/g, "-"));
+  return list;
+}
+
 function playerPhotoUrl(p, which) {
-  // which: 'modal' | 'field' (default modal)
   if (!p) return "";
   if (p.photo_url) return p.photo_url;
   if (p.image_url) return p.image_url;
-  if (p.id == null) return "";
-  var id = String(p.id);
-  which = which || "modal";
-  ensurePlayerPhotoResolved(id);
-  var entry = PLAYER_PHOTO_CACHE[id];
-  if (entry === null) return ""; // resuelto: no hay
-  if (entry && typeof entry === "object") {
-    if (which === "field") return entry.field || entry.modal || "";
-    return entry.modal || entry.field || "";
-  }
-  // aún cargando: fallback temporal foto.png
-  return IMG_RAW + "img/players/" + id + "/foto.png";
+  var fromIdx = playerPhotoFromIndex(p);
+  if (fromIdx) return fromIdx;
+  ensurePlayerPhotoIndex();
+  var names = playerPhotoNameVariants(p);
+  if (!names.length) return "";
+  return PLAYER_PHOTOS_DIR + encodeURIComponent(names[0]) + ".png";
 }
+
 function playerPhotoUrlFlat(p) {
-  if (!p || p.id == null) return "";
-  return IMG_RAW + "img/players/" + p.id + ".png";
+  return playerPhotoUrl(p);
 }
-function ensurePlayerPhotoResolved(id) {
-  id = String(id);
-  if (Object.prototype.hasOwnProperty.call(PLAYER_PHOTO_CACHE, id)) return;
-  if (PLAYER_PHOTO_PENDING[id]) return;
-  PLAYER_PHOTO_PENDING[id] = true;
-  var api = "https://api.github.com/repos/danielpendolero-del/fantasy-futbolchapas/contents/img/players/" + encodeURIComponent(id);
-  fetch(api).then(function(r) {
-    if (!r.ok) throw new Error("no folder");
-    return r.json();
-  }).then(function(files) {
-    if (!Array.isArray(files)) { PLAYER_PHOTO_CACHE[id] = null; return; }
-    // Orden alfabético del nombre de archivo (da igual el nombre): 1ª = ficha, 2ª = campo
-    var pngs = files.filter(function(f) {
-      return f && f.type === "file" && /\.(png|jpg|jpeg|webp)$/i.test(f.name || "") && f.name !== ".gitkeep";
-    }).sort(function(a, b) {
-      return String(a.name).localeCompare(String(b.name), undefined, { sensitivity: "base" });
+
+function playerPhotoFallbackUrls(p) {
+  var urls = [];
+  var fromIdx = playerPhotoFromIndex(p);
+  if (fromIdx) urls.push(fromIdx);
+  var names = playerPhotoNameVariants(p);
+  var exts = [".png", ".jpg", ".jpeg", ".webp"];
+  names.forEach(function(n) {
+    exts.forEach(function(ext) {
+      var u = PLAYER_PHOTOS_DIR + encodeURIComponent(n) + ext;
+      if (urls.indexOf(u) < 0) urls.push(u);
     });
-    if (!pngs.length) {
-      PLAYER_PHOTO_CACHE[id] = null;
-      return;
-    }
-    function urlOf(f) {
-      return f.download_url || (IMG_RAW + "img/players/" + id + "/" + f.name);
-    }
-    var first = urlOf(pngs[0]);
-    var second = pngs.length > 1 ? urlOf(pngs[1]) : first;
-    PLAYER_PHOTO_CACHE[id] = { modal: first, field: second };
-    try {
-      if (typeof renderTacticalBoard === "function" && tacticalTeam && tacticalTeam.length) {
-        renderTacticalBoard(tacticalTeam);
-      }
-      if (currentPlayerId != null && String(currentPlayerId) === id && typeof setModalPlayerVisual === "function") {
-        var pl = PLAYERS.find(function(x) { return String(x.id) === id; });
-        if (pl) setModalPlayerVisual(pl);
-      }
-    } catch (e) {}
-  }).catch(function() {
-    PLAYER_PHOTO_CACHE[id] = null;
-  }).then(function() {
-    delete PLAYER_PHOTO_PENDING[id];
   });
+  return urls;
 }
+
+function ensurePlayerPhotoResolved(id) {
+  ensurePlayerPhotoIndex();
+}
+
+// Arrancar índice de fotos al cargar
+try { ensurePlayerPhotoIndex(); } catch (e) {}
+
 function clubShirtCandidates(club) {
   var slug = clubFileSlug(club);
   var key = clubKey(club);
@@ -1769,49 +1951,56 @@ function clubEscudoUrl(club) {
   var RAW = "https://raw.githubusercontent.com/danielpendolero-del/fantasy-futbolchapas/main/img/clubs/";
   return RAW + slug + "/escudo.png";
 }
-/** Jerarquía: cara → camiseta → escudo → letra */
+/** Jerarquía: foto por apodo (img/jugadores) → camiseta → escudo → letra */
 function playerAvatarHtml(p, opts) {
   opts = opts || {};
   var cls = opts.cls || "player-avatar";
   var size = opts.size || 40;
   if (!p) return '<div class="' + cls + ' fallback" style="width:' + size + 'px;height:' + size + 'px">?</div>';
   var letter = String(p.name || "?").trim().charAt(0).toUpperCase() || "?";
-  var photo = playerPhotoUrl(p, "modal");
-  var flat = playerPhotoUrlFlat(p);
-  var shirts = (typeof clubShirtFallbackUrls === 'function') ? clubShirtFallbackUrls(p.club) : [clubShirtUrl(p.club)].filter(Boolean);
-  var shirt = shirts[0] || '';
+  var photos = (typeof playerPhotoFallbackUrls === "function") ? playerPhotoFallbackUrls(p) : [];
+  var shirts = (typeof clubShirtFallbackUrls === "function") ? clubShirtFallbackUrls(p.club) : [clubShirtUrl(p.club)].filter(Boolean);
+  var shirt = shirts[0] || "";
   var escudo = clubEscudoUrl(p.club);
-  var src = photo || flat || shirt || escudo || "";
+  var src = photos[0] || shirt || escudo || "";
   if (!src) {
     return '<div class="' + cls + ' fallback" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#e2e8f0;color:#334155;font-weight:800">' + letter + '</div>';
   }
-  return '<img class="' + cls + '" src="' + src + '" alt="" loading="lazy" ' +
-    'data-step="0" data-flat="' + (flat || '') + '" data-shirt="' + (shirt || '') + '" data-shirts="' + shirts.join('|') + '" data-escudo="' + (escudo || '') + '" data-letter="' + letter + '" ' +
-    'style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;border-radius:' + (opts.round != null ? opts.round : '50%') + ';background:transparent;flex-shrink:0" ' +
+  var restPhotos = photos.slice(1).join("|");
+  return '<img class="' + cls + (photos[0] ? " tphoto-face" : "") + '" src="' + src + '" alt="" loading="lazy" ' +
+    'data-step="0" data-photos="' + restPhotos.replace(/"/g, "") + '" data-flat="" data-shirt="' + (shirt || "") + '" data-shirts="' + shirts.join("|") + '" data-escudo="' + (escudo || "") + '" data-letter="' + letter + '" ' +
+    'style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;border-radius:' + (opts.round != null ? opts.round : "50%") + ';background:transparent;flex-shrink:0" ' +
     'onerror="window._playerAvatarError(this)">';
 }
 window._playerAvatarError = function(img) {
-  // pasos: foto → foto plana → camiseta → escudo → letra
-  var step = parseInt(img.getAttribute("data-step") || "0", 10);
-  var flat = img.getAttribute("data-flat") || "";
-  var shirt = img.getAttribute("data-shirt") || "";
-  var shirts = (img.getAttribute("data-shirts") || "").split("|").filter(Boolean);
-  if (shirt && shirts.indexOf(shirt) < 0) shirts.unshift(shirt);
-  var escudo = img.getAttribute("data-escudo") || "";
+  if (!img) return;
   var letter = img.getAttribute("data-letter") || "?";
-  var next = [{ s: 1, u: flat }];
+  var next = [];
+  // más variantes de foto por apodo
+  var more = (img.getAttribute("data-photos") || "").split("|").filter(Boolean);
+  more.forEach(function(u) { next.push({ s: 1, u: u, face: true }); });
+  var shirts = (img.getAttribute("data-shirts") || "").split("|").filter(Boolean);
+  var shirt = img.getAttribute("data-shirt") || "";
+  if (shirt && shirts.indexOf(shirt) < 0) shirts.unshift(shirt);
   shirts.forEach(function(u, i) { next.push({ s: 2 + i * 0.01, u: u, shirt: true }); });
+  var escudo = img.getAttribute("data-escudo") || "";
   next.push({ s: 50, u: escudo });
-  // reordenar por step y filtrar ya intentados
-  for (var i = 0; i < next.length; i++) {
-    if (step < next[i].s && next[i].u) {
-      img.setAttribute("data-step", String(next[i].s));
-      if ((next[i].shirt || next[i].s >= 2) && img.classList) img.classList.remove("tphoto-face");
+  var step = parseInt(img.getAttribute("data-step") || "0", 10) || 0;
+  step++;
+  img.setAttribute("data-step", String(step));
+  // data-photos se consume en orden; usamos step sobre next
+  for (var i = step - 1; i < next.length; i++) {
+    if (next[i] && next[i].u) {
+      img.setAttribute("data-step", String(i + 1));
+      if (next[i].face) {
+        if (img.classList) img.classList.add("tphoto-face");
+      } else if (img.classList) {
+        img.classList.remove("tphoto-face");
+      }
       img.src = next[i].u;
       return;
     }
   }
-  // letra (si está dentro de .tphoto, dejar visibles las iniciales que ya hay debajo)
   var parent = img.parentNode;
   if (parent && parent.classList && parent.classList.contains("tphoto")) {
     img.remove();
@@ -1825,18 +2014,17 @@ window._playerAvatarError = function(img) {
   if (parent) parent.replaceChild(fb, img);
   else try { img.outerHTML = fb.outerHTML; } catch (e) { img.remove(); }
 };
+
 function setModalPlayerVisual(p) {
   var photo = document.getElementById("modalPhoto");
   var photoFb = document.getElementById("modalPhotoFallback");
   if (!photo || !photoFb || !p) return;
   var letter = String(p.name || "?").trim().charAt(0).toUpperCase() || "?";
   var urls = [];
-  var ph = playerPhotoUrl(p, "modal");
-  var fl = playerPhotoUrlFlat(p);
+  var photos = (typeof playerPhotoFallbackUrls === "function") ? playerPhotoFallbackUrls(p) : [];
+  photos.forEach(function(u) { if (u && urls.indexOf(u) < 0) urls.push(u); });
   var sh = clubShirtUrl(p.club);
   var es = clubEscudoUrl(p.club);
-  if (ph) urls.push(ph);
-  if (fl) urls.push(fl);
   if (sh) urls.push(sh);
   if (es) urls.push(es);
   photoFb.textContent = letter;
@@ -1851,7 +2039,7 @@ function setModalPlayerVisual(p) {
   photo.style.display = "block";
   photoFb.style.display = "none";
   function applyFaceClass(url) {
-    if (url && url.indexOf("/players/") >= 0) photo.classList.add("face");
+    if (url && (url.indexOf("/jugadores/") >= 0 || url.indexOf("/players/") >= 0)) photo.classList.add("face");
     else photo.classList.remove("face");
   }
   photo.onerror = function() {
@@ -2066,19 +2254,34 @@ async function loadSupabaseData() {
 }
 
 // ========== TABS ==========
+var tabScrollMemory = {};
+var currentTabName = 'home';
+function getPageScrollY() {
+  return window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+}
+function setPageScrollY(y) {
+  y = Math.max(0, Number(y) || 0);
+  try {
+    window.scrollTo(0, y);
+    document.documentElement.scrollTop = y;
+    document.body.scrollTop = y;
+  } catch (e) {}
+}
 function goTab(name) {
   try { if (window.FFC_SFX) FFC_SFX.nav(); } catch (e) {}
+  try {
+    if (currentTabName) tabScrollMemory[currentTabName] = getPageScrollY();
+  } catch (eSave) {}
   document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('active'); });
   var panel = document.getElementById('panel-' + name);
   if (panel) panel.classList.add('active');
-  try {
-    window.scrollTo(0, 0);
-    document.documentElement.scrollTop = 0;
-    document.body.scrollTop = 0;
-    var main = document.querySelector('.app-main') || document.getElementById('app') || document.scrollingElement;
-    if (main && main.scrollTop != null) main.scrollTop = 0;
-  } catch (eScroll) {}
-  var titles = { home: 'Inicio', once: 'Mi Once', jornada: 'Jornada', global: 'Clasificación Global', chapas: 'Chapas', admin: 'Admin' };
+  currentTabName = name;
+  var targetY = Object.prototype.hasOwnProperty.call(tabScrollMemory, name) ? (tabScrollMemory[name] || 0) : 0;
+  if (!Object.prototype.hasOwnProperty.call(tabScrollMemory, name)) tabScrollMemory[name] = 0;
+  requestAnimationFrame(function() {
+    requestAnimationFrame(function() { setPageScrollY(targetY); });
+  });
+var titles = { home: 'Inicio', once: 'Mi Once', jornada: 'Jornada', global: 'Clasificación Global', chapas: 'Chapas', admin: 'Admin' };
   var mt = document.getElementById('mainTitle');
   if (mt) mt.textContent = titles[name] || 'Fantasy';
   var top = document.querySelector('.app-top');
@@ -2682,22 +2885,19 @@ function renderTacticalBoard(team) {
     var inner = '';
     if (p) {
       var fb = tacticalInitials(p);
-      ensurePlayerPhotoResolved(p.id);
-      var cached = PLAYER_PHOTO_CACHE[String(p.id)];
-      var photo = "";
-      if (cached && typeof cached === "object") photo = cached.field || cached.modal || "";
-      else if (cached !== null) photo = playerPhotoUrl(p, "field") || "";
-      var flat = playerPhotoUrlFlat(p) || "";
+      var photosArr = (typeof playerPhotoFallbackUrls === "function") ? playerPhotoFallbackUrls(p) : [];
+      var photo = photosArr[0] || "";
+      var morePhotos = photosArr.slice(1).join("|");
       var shirtsArr = (typeof clubShirtFallbackUrls === 'function') ? clubShirtFallbackUrls(p.club) : [clubShirtUrl(p.club)].filter(Boolean);
       var shirt = shirtsArr[0] || "";
       var escudo = clubEscudoUrl(p.club) || "";
-      // Jerarquía campo: foto campo → foto plana → camiseta → escudo
-      var start = photo || (cached === null ? "" : flat) || shirt || escudo;
+      // Jerarquía campo: foto por apodo → camiseta → escudo
+      var start = photo || shirt || escudo;
       var imgHtml = "";
       if (start) {
-        var isFace = !!(photo && photo.indexOf('/players/') >= 0);
+        var isFace = !!(photo && (photo.indexOf('/jugadores/') >= 0 || photo.indexOf('/players/') >= 0));
         imgHtml = '<img class="' + (isFace ? 'tphoto-face' : '') + '" src="' + String(start).replace(/"/g, "&quot;") + '" alt="" draggable="false" ' +
-          'data-step="0" data-flat="' + flat.replace(/"/g, "&quot;") + '" ' +
+          'data-step="0" data-photos="' + morePhotos.replace(/"/g, "") + '" data-flat="" ' +
           'data-shirt="' + shirt.replace(/"/g, "&quot;") + '" data-shirts="' + (shirtsArr||[]).join('|').replace(/"/g, '') + '" data-escudo="' + escudo.replace(/"/g, "&quot;") + '" ' +
           'data-letter="' + fb.replace(/"/g, "&quot;") + '" data-is-face="' + (isFace ? '1' : '0') + '" ' +
           'onerror="window._playerAvatarError(this)">';
@@ -3566,18 +3766,24 @@ document.getElementById('btnExitAdmin').addEventListener('click', exitAdmin);
 document.getElementById('btnExitAdmin2') && document.getElementById('btnExitAdmin2').addEventListener('click', exitAdmin);
 
 // Admin tabs
+var adminTabScrollMemory = {};
+var currentAdminAtab = 'formaciones';
 document.querySelectorAll('#adminTabs .tab').forEach(function(tab) {
   tab.addEventListener('click', function() {
+    try {
+      if (currentAdminAtab) adminTabScrollMemory[currentAdminAtab] = getPageScrollY();
+    } catch (e0) {}
     document.querySelectorAll('#adminTabs .tab').forEach(function(t) { t.classList.remove('active'); });
     document.querySelectorAll('.atab-panel').forEach(function(p) { p.classList.remove('active'); });
     tab.classList.add('active');
     var panel = document.getElementById('atab-' + tab.dataset.atab);
     if (panel) panel.classList.add('active');
-    try {
-      window.scrollTo(0, 0);
-      document.documentElement.scrollTop = 0;
-      document.body.scrollTop = 0;
-    } catch (e) {}
+    currentAdminAtab = tab.dataset.atab || 'formaciones';
+    var y = Object.prototype.hasOwnProperty.call(adminTabScrollMemory, currentAdminAtab)
+      ? (adminTabScrollMemory[currentAdminAtab] || 0) : 0;
+    requestAnimationFrame(function() {
+      requestAnimationFrame(function() { setPageScrollY(y); });
+    });
     if (tab.dataset.atab === 'plantilla') renderPlantilla();
     if (tab.dataset.atab === 'jornada') renderJornadaSelect();
     if (tab.dataset.atab === 'resultados') renderResultInputs();
@@ -4246,6 +4452,12 @@ document.getElementById('btnSaveJornadaPlayers').addEventListener('click', async
 
 // Results
 document.getElementById('resultSearch').addEventListener('input', renderResultInputs);
+document.getElementById('editGlobalSearch') && document.getElementById('editGlobalSearch').addEventListener('input', function() {
+  try { renderEditPanel(); } catch (e) {}
+});
+document.getElementById('editJornadaSearch') && document.getElementById('editJornadaSearch').addEventListener('input', function() {
+  try { renderEditPanel(); } catch (e) {}
+});
 function renderResultInputs() {
   var data = loadData();
   var qEl = document.getElementById('resultSearch');
@@ -4995,9 +5207,22 @@ function renderEditPanel() {
   var jEl = document.getElementById('editJornadaList');
   if (!gEl || !jEl) return;
 
-  var globalList = Object.keys(data.global).map(function(c) {
+  var gq = '';
+  var jq = '';
+  try {
+    gq = foldText((document.getElementById('editGlobalSearch') || {}).value || '');
+    jq = foldText((document.getElementById('editJornadaSearch') || {}).value || '');
+  } catch (e) {}
+
+  var globalList = Object.keys(data.global || {}).map(function(c) {
     return { coach: c, totalPoints: data.global[c].totalPoints, wins: data.global[c].wins };
   }).sort(function(a,b) { if (b.wins !== a.wins) return b.wins - a.wins; return b.totalPoints - a.totalPoints; });
+
+  if (gq) {
+    globalList = globalList.filter(function(g) {
+      return foldText(g.coach).indexOf(gq) !== -1;
+    });
+  }
 
   gEl.innerHTML = globalList.length === 0 ? '<div class="empty">Sin datos globales</div>' :
     globalList.map(function(g) {
@@ -5009,11 +5234,16 @@ function renderEditPanel() {
         '</div>';
     }).join('');
 
-  var scores = data.jornadaScores || [];
+  var scores = (data.jornadaScores || []).slice();
+  if (jq) {
+    scores = scores.filter(function(s) {
+      return foldText(s.coach).indexOf(jq) !== -1;
+    });
+  }
   jEl.innerHTML = scores.length === 0 ? '<div class="empty">No hay jornada calculada</div>' :
     scores.map(function(s, i) {
       return '<div class="player-card" style="flex-wrap:wrap;gap:8px;">' +
-        '<div class="player-info" style="min-width:120px;"><div class="player-name">' + (i+1) + '. ' + s.coach + '</div><div class="player-club">Coste: ' + s.cost.toFixed(2) + ' M</div></div>' +
+        '<div class="player-info" style="min-width:120px;"><div class="player-name">' + (i+1) + '. ' + s.coach + '</div><div class="player-club">Coste: ' + Number(s.cost || 0).toFixed(2) + ' M</div></div>' +
         '<label style="font-size:0.75rem;color:var(--muted);">Puntos jornada <input type="number" class="result-input" data-edit-jornada="' + s.coach.replace(/"/g,'&quot;') + '" value="' + s.points + '" step="0.1"></label>' +
         '</div>';
     }).join('');
