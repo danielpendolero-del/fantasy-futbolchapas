@@ -1,2 +1,2 @@
 # fantasy-futbolchapas
-Fantasy Futbolchapas - Campeonato de España
+Fantasy Futbolchapas - 
